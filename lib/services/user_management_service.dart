@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'result_service.dart';
 
 class UserManagementService {
   static final _db = FirebaseFirestore.instance;
@@ -16,8 +17,11 @@ class UserManagementService {
     await _db.collection('users').doc(uid).update({'role': newRole});
   }
 
-  /// Delete user Firestore data only
+  /// Delete a user's Firestore data: their scores and their profile.
+  /// (The Firebase Auth account itself can only be removed from the
+  /// Firebase console or the Admin SDK.)
   static Future<void> deleteUserData(String uid) async {
+    await ResultService.deleteAllForUser(uid);
     await _db.collection('users').doc(uid).delete();
   }
 
@@ -59,7 +63,7 @@ class UserManagementService {
       'name': name,
       'email': email,
       'role': role,
-      'createdAt': Timestamp.now(),
+      'joinedAt': FieldValue.serverTimestamp(),
     });
   }
 

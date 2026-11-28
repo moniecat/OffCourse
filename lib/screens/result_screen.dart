@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../providers/theme_provider.dart';
 import '../services/leaderboard_service.dart';
+import '../services/result_service.dart';
 import 'home.dart';
 
 class ResultScreen extends StatefulWidget {
@@ -54,17 +55,13 @@ class _ResultScreenState extends State<ResultScreen> {
         return;
       }
 
-      // 1. Record the current score (Service only saves if it is the new best)
-      await LeaderboardService.recordScore(
+      // 1. The quiz screen already saved this attempt via ResultService
+      //    (the single writer to bestScores). Read the stored best score.
+      final best = await ResultService.getBestScore(
         userId: uid,
         moduleId: widget.moduleId,
-        courseId: widget.courseId,
-        score: widget.score,
-        elapsedSeconds: widget.elapsedSeconds,
       );
-
-      // 2. Fetch historical Best Score from the database
-      final bestScoreInDb = await LeaderboardService.getBestScore(uid, widget.moduleId);
+      final bestScoreInDb = best?.score ?? 0;
 
       // 3. Fetch current rank position
       final entries = await LeaderboardService.getLeaderboard(widget.moduleId);

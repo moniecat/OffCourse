@@ -21,52 +21,6 @@ class LeaderboardEntry {
 class LeaderboardService {
   static final _db = FirebaseFirestore.instance;
 
-  /// Records score ONLY if it's better than previous.
-  /// Uses a unique ID (userId_moduleId) to prevent future duplicates.
-  static Future<void> recordScore({
-    required String userId,
-    required String moduleId,
-    required String courseId,
-    required int score,
-    required int elapsedSeconds,
-  }) async {
-    final docId = '${userId}_$moduleId';
-    final docRef = _db.collection('bestScores').doc(docId);
-    final snapshot = await docRef.get();
-
-    if (snapshot.exists) {
-      final data = snapshot.data()!;
-      final int existingScore = data['score'] ?? 0;
-      final int existingTime = data['elapsedSeconds'] ?? 999999;
-
-      // Update if current attempt is BETTER or EQUAL with faster time
-      if (score > existingScore || (score == existingScore && elapsedSeconds < existingTime)) {
-        await docRef.update({
-          'score': score,
-          'elapsedSeconds': elapsedSeconds,
-          'updatedAt': FieldValue.serverTimestamp(),
-        });
-      }
-    } else {
-      await docRef.set({
-        'userId': userId,
-        'moduleId': moduleId,
-        'courseId': courseId,
-        'score': score,
-        'elapsedSeconds': elapsedSeconds,
-        'updatedAt': FieldValue.serverTimestamp(),
-      });
-    }
-  }
-
-  /// Fetches the user's historical best score for this module.
-  static Future<int> getBestScore(String userId, String moduleId) async {
-    final docId = '${userId}_$moduleId';
-    final doc = await _db.collection('bestScores').doc(docId).get();
-    if (!doc.exists) return 0;
-    return doc.data()?['score'] ?? 0;
-  }
-
   /// Fetches the leaderboard and REMOVES DUPLICATES.
   static Future<List<LeaderboardEntry>> getLeaderboard(String moduleId) async {
     // 1. Fetch all scores for this module, highest score first.
