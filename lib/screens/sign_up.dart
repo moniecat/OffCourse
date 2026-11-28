@@ -4,6 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'sign_in.dart';
 import '../services/auth_service.dart';
 import '../services/firestore_service.dart';
+import '../constants/policies.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -20,6 +21,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   bool _isLoading = false;
+  bool _agreed = false;
 
   @override
   void dispose() {
@@ -44,6 +46,11 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
+    if (!_agreed) {
+      _showSnack('Please agree to the Privacy Policy and Terms of Service');
+      return;
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -51,7 +58,8 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
       if (user != null) {
         await user.updateDisplayName(name);
-        await _fs.addUser(user.uid, name, email, role: 'student');
+        await _fs.addUser(user.uid, name, email,
+            role: 'student', policyVersion: kPolicyVersion);
         await _auth.signOut();
 
         if (!mounted) return;
@@ -155,7 +163,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _handleSignUp(),
                   ),
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 16),
+                  _buildConsent(),
+                  const SizedBox(height: 24),
 
                   GestureDetector(
                     onTap: _isLoading ? null : _handleSignUp,
@@ -225,6 +235,76 @@ class _SignUpScreenState extends State<SignUpScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  void _showPolicy(String title, String content) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (_) => DraggableScrollableSheet(
+        initialChildSize: 0.75,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (_, controller) => ListView(
+          controller: controller,
+          padding: const EdgeInsets.all(24),
+          children: [
+            Text(title,
+                style: GoogleFonts.montserrat(
+                    fontSize: 22, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 16),
+            Text(content,
+                style: GoogleFonts.montserrat(fontSize: 14, height: 1.5)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConsent() {
+    final base = GoogleFonts.montserrat(
+        fontSize: 13, fontWeight: FontWeight.w600, color: Colors.black);
+    final link = GoogleFonts.montserrat(
+        fontSize: 13,
+        fontWeight: FontWeight.w800,
+        color: Colors.teal,
+        decoration: TextDecoration.underline);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Checkbox(
+          value: _agreed,
+          activeColor: Colors.black,
+          onChanged: (v) => setState(() => _agreed = v ?? false),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: Wrap(
+              children: [
+                Text('I agree to the ', style: base),
+                GestureDetector(
+                  onTap: () => _showPolicy('Privacy Policy', kPrivacyPolicy),
+                  child: Text('Privacy Policy', style: link),
+                ),
+                Text(' and ', style: base),
+                GestureDetector(
+                  onTap: () =>
+                      _showPolicy('Terms of Service', kTermsOfService),
+                  child: Text('Terms of Service', style: link),
+                ),
+                Text('. If I am under 18, a parent or guardian has read them with me.',
+                    style: base),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 

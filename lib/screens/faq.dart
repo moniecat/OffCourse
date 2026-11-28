@@ -24,10 +24,10 @@ class _FAQPageState extends State<FAQPage> {
   bool get _isAdmin => _userRole == 'admin';
 
   static const _faqs = [
-    _FAQ('What is this app?', 'This app helps you manage your tasks easily.'),
-    _FAQ('How do I reset my password?', 'Go to Settings > Account > Reset Password.'),
-    _FAQ('Is my data secure?', 'Yes, all data is encrypted and stored securely.'),
-    _FAQ('How do I contact support?', 'You can reach us via Settings > About > Contact.'),
+    _FAQ('What is this app?', 'OffCourse is a quiz app for reviewing course modules, with instant feedback, best-score tracking and a leaderboard.'),
+    _FAQ('How do I reset my password?', 'Open Settings from the side menu and tap Change Password. You will need your current password.'),
+    _FAQ('Is my data secure?', 'Yes. Your data is stored in Google Firebase, encrypted in transit and at rest, and only you and the app admins can change it. See the Privacy Policy on the About page.'),
+    _FAQ('How do I contact support?', 'Open About from the side menu and tap Contact Us, or email offcourse.support@gmail.com.'),
   ];
 
   @override

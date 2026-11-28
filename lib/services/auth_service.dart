@@ -1,5 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'firestore_service.dart';
+import 'result_service.dart';
 
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
@@ -39,10 +40,13 @@ class AuthService {
     final user = _auth.currentUser;
     if (user == null) throw Exception('Not signed in');
 
-    // 1. Delete Firestore document so they disappear from Leaderboards
+    // 1. Delete the user's scores (RA 10173 right to erasure, SDD gap G3)
+    await ResultService.deleteAllForUser(user.uid);
+
+    // 2. Delete Firestore document so they disappear from Leaderboards
     await _firestore.deleteUserRecord(user.uid);
 
-    // 2. Delete the actual Auth account
+    // 3. Delete the actual Auth account
     await user.delete();
   }
 }

@@ -9,13 +9,16 @@ class FirestoreService {
   // ===========================================================================
 
   /// Create or update a user document
-  Future<void> addUser(String id, String name, String email, {String role = 'student'}) async {
+  Future<void> addUser(String id, String name, String email,
+      {String role = 'student', String? policyVersion}) async {
     await db.collection('users').doc(id).set(
       {
         'name': name,
         'email': email,
         'role': role,
         'joinedAt': FieldValue.serverTimestamp(),
+        if (policyVersion != null) 'consentAt': FieldValue.serverTimestamp(),
+        if (policyVersion != null) 'policyVersion': policyVersion,
       },
       SetOptions(merge: true),
     );

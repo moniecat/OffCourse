@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../constants/policies.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../widgets/menu_drawer.dart';
 import '../services/auth_service.dart';
@@ -195,22 +196,7 @@ class _AboutPageState extends State<AboutPage> {
       context: context,
       title: 'Privacy Policy',
       icon: Icons.privacy_tip_outlined,
-      content: '''Last updated: April 2026
-
-1. Information We Collect
-OffCourse collects only the information you provide when creating an account — your name and email address. We also store your learning progress and preferences.
-
-2. How We Use Your Information
-Your information is used solely to operate and improve the OffCourse app. We do not sell, trade, or share your personal data with third parties.
-
-3. Data Storage
-All data is securely stored using Google Firebase, which complies with international data protection standards.
-
-4. Your Rights
-You may update or delete your account and personal information at any time through the app's Settings page.
-
-5. Contact
-For privacy concerns, reach us at offcourse.support@gmail.com.''',
+      content: kPrivacyPolicy,
     );
   }
 
@@ -219,22 +205,7 @@ For privacy concerns, reach us at offcourse.support@gmail.com.''',
       context: context,
       title: 'Terms of Service',
       icon: Icons.article_outlined,
-      content: '''Last updated: April 2026
-
-1. Acceptance of Terms
-By using OffCourse, you agree to these Terms of Service. If you do not agree, please do not use the app.
-
-2. Use of the App
-OffCourse is provided for educational purposes. You agree to use the app only for lawful, personal, and non-commercial purposes.
-
-3. Intellectual Property
-All content within OffCourse is the property of the OffCourse team and may not be reproduced without permission.
-
-4. Limitation of Liability
-OffCourse is provided "as is." We are not liable for any loss of data, academic results, or damages arising from use of the app.
-
-5. Changes to Terms
-We may revise these terms at any time. Continued use of the app implies acceptance of any updated terms.''',
+      content: kTermsOfService,
     );
   }
 

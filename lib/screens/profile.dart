@@ -117,13 +117,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  /// Profile photos are capped at 2 MB (SDD gap G2). The `profile_upload`
+  /// preset must also be restricted in the Cloudinary console: images only
+  /// (jpg, png, webp), max 2 MB, folder `offcourse/profiles`.
+  static const int _maxPhotoBytes = 2 * 1024 * 1024;
+
   Future<String?> _uploadBytesToCloudinary(Uint8List bytes) async {
+    if (bytes.lengthInBytes > _maxPhotoBytes) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Photo is too large. Please choose an image under 2 MB.')),
+        );
+      }
+      return null;
+    }
     final url = Uri.parse("https://api.cloudinary.com/v1_1/$cloudName/image/upload");
     final request = http.MultipartRequest("POST", url)
       ..fields['upload_preset'] = uploadPreset
+      ..fields['folder'] = 'offcourse/profiles'
       ..files.add(http.MultipartFile.fromBytes('file', bytes, filename: 'profile_cropped.png'));
 
-    final response = await request.send();
+    final response = await request.send().timeout(const Duration(seconds: 30));
     if (response.statusCode == 200) {
       final resData = await response.stream.bytesToString();
       final data = json.decode(resData);
