@@ -120,7 +120,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 15),
                   Text(
-                    'You have chance to create new\naccount if you really want to.',
+                    'Create your account to start\nreviewing your courses.',
                     style: GoogleFonts.montserrat(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
