@@ -407,7 +407,7 @@ We may revise these terms at any time. Continued use of the app implies acceptan
               icon: Icons.menu_book_rounded,
               color: Colors.teal,
               title: 'Browse Modules',
-              description: 'Access learning materials organized by quarter.',
+              description: 'Access learning materials organized by course.',
             ),
             const SizedBox(height: 12),
             _FeatureTile(
